@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maya AI Studio</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 70px; }
+    header { background: #111827; padding: 14px 16px; text-align: center; font-size: 20px; font-weight: 700; color: #38bdf8; border-bottom: 1px solid #1e293b; }
+    .screen { display: none; padding: 16px; }
+    .screen.active { display: block; }
+    .card { background: #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; margin-top: 8px; }
+    .btn-green { background: #10b981; }
+    .btn-purple { background: #8b5cf6; }
+    .btn-blue { background: #3b82f6; }
+    .btn-pink { background: #ec4899; }
+    input, textarea, select { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-top: 6px; font-size: 14px; }
+    #chatBox { height: 260px; overflow-y: auto; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-grid a { text-decoration: none; text-align: center; padding: 10px; border-radius: 8px; color: #fff; font-weight: 600; font-size: 14px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; display: flex; border-top: 1px solid #1e293b; }
+    nav button { margin: 0; border-radius: 0; background: transparent; color: #94a3b8; font-size: 12px; padding: 12px 4px; }
+    nav button.active { color: #38bdf8; border-top: 2px solid #38bdf8; }
+  </style>
+</head>
+<body>
+  <header>✨ ಮಾಯಾ AI ಸ್ಟುಡಿಯೋ</header>
+
+  <!-- Screen 1: Home & Voice -->
+  <div id="s1" class="screen active">
+    <div class="card">
+      <div id="chatBox"><b>ಮಾಯಾ:</b> ನಮಸ್ಕಾರ ಭರತ್! ನಾನು ನಿಮ್ಮ ಮೊಬೈಲ್‌ನಲ್ಲಿ ರೆಡಿಯಾಗಿದ್ದೇನೆ.</div>
+      <input id="userInput" placeholder="ಇಲ್ಲಿ ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ..." />
+      <button class="btn-blue" onclick="sendChat()">ಕಳುಹಿಸಿ (Send)</button>
+      <button class="btn-green" id="voiceBtn" onclick="startVoice()">🎤 ಮಾತನಾಡು (Start Voice)</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: Social Media Studio -->
+  <div id="s2" class="screen">
+    <div class="card">
+      <h3>2. ಸೋಶಿಯಲ್ ಮೀಡಿಯಾ & ವಿಡಿಯೋ ಪ್ರಾಂಪ್ಟ್</h3>
+      <input id="socialTopic" placeholder="ಉದಾ: ಬೆಂಗಳೂರು ಟ್ರಾಫಿಕ್ ಕಾಮಿಡಿ ರೀಲ್" />
+      <button class="btn-purple" onclick="genSocial()">✨ ಸ್ಕ್ರಿಪ್ಟ್ + ಪ್ರಾಂಪ್ಟ್ + ಹ್ಯಾಶ್‌ಟ್ಯಾಗ್</button>
+      <textarea id="socialOut" rows="12" placeholder="ಇಲ್ಲಿ ಉತ್ತರ ಬರುತ್ತದೆ..."></textarea>
+    </div>
+  </div>
+
+  <!-- Screen 3: Quick Apps -->
+  <div id="s3" class="screen">
+    <div class="card">
+      <h3>3. 1-ಕ್ಲಿಕ್ ಆಪ್ಸ್ (Shortcuts)</h3>
+      <div class="quick-grid">
+        <a href="https://www.youtube.com/" target="_blank" style="background:#ef4444;">YouTube</a>
+        <a href="https://web.whatsapp.com/" target="_blank" style="background:#22c55e;">WhatsApp</a>
+        <a href="https://www.canva.com/" target="_blank" style="background:#06b6d4;">Canva</a>
+        <a href="https://in.tradingview.com/chart/" target="_blank" style="background:#f59e0b;">TradingView</a>
+        <a href="https://business.facebook.com/" target="_blank" style="background:#3b82f6; grid-column: span 2;">Meta Business Suite</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Settings -->
+  <div id="s4" class="screen">
+    <div class="card">
+      <h3>4. ಸೆಟ್ಟಿಂಗ್ಸ್ (Settings)</h3>
+      <label>ನಿಮ್ಮ ಹೆಸರು:</label>
+      <input id="cfgName" value="ಭರತ್" />
+      <label>ಭಾಷೆ (Language):</label>
+      <select id="cfgLang">
+        <option value="kn-IN">Kannada</option>
+        <option value="en-IN">English</option>
+        <option value="hi-IN">Hindi</option>
+      </select>
+      <label>Gemini API Key:</label>
+      <input id="cfgKey" placeholder="ನಿಮ್ಮ Gemini API Key ಇಲ್ಲಿ ಹಾಕಿ" value="" />
+      <label>Model Name:</label>
+      <input id="cfgModel" value="gemini-3.5-flash-lite" />
+      <button class="btn-pink" onclick="saveCfg()">💾 ಸೇವ್ ಮಾಡಿ (Save)</button>
+      <p id="cfgStatus" style="color:#4ade80; font-size:13px;"></p>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav>
+    <button class="active" onclick="showTab('s1', this)">1. ಹೋಮ್</button>
+    <button onclick="showTab('s2', this)">2. ಸ್ಟುಡಿಯೋ</button>
+    <button onclick="showTab('s3', this)">3. ಆಪ್ಸ್</button>
+    <button onclick="showTab('s4', this)">4. ಸೆಟ್ಟಿಂಗ್ಸ್</button>
+  </nav>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function saveCfg() {
+      const cfg = {
+        name: document.getElementById('cfgName').value,
+        lang: document.getElementById('cfgLang').value,
+        key: document.getElementById('cfgKey').value,
+        model: document.getElementById('cfgModel').value
+      };
+      localStorage.setItem('maya_cfg', JSON.stringify(cfg));
+      document.getElementById('cfgStatus').innerText = '✅ ಸೇವ್ ಆಗಿದೆ!';
+    }
+
+    function getCfg() {
+      return JSON.parse(localStorage.getItem('maya_cfg')) || {
+        name: 'ಭರತ್',
+        lang: 'kn-IN',
+        key: document.getElementById('cfgKey').value,
+        model: 'gemini-3.5-flash-lite'
+      };
+    }
+
+    async function askGemini(prompt) {
+      const cfg = getCfg();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.key}`;
+      const body = { contents: [{ parts: [{ text: `ನಿನ್ನ ಹೆಸರು ಮಾಯಾ. ${cfg.name} ಅವರಿಗೆ ನೈಸರ್ಗಿಕವಾಗಿ ಉತ್ತರಿಸು:\n${prompt}` }] }] };
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'ಉತ್ತರ ಬರಲಿಲ್ಲ, API Key ಚೆಕ್ ಮಾಡಿ.';
+      } catch (e) {
+        return 'ಎರರ್: ಇಂಟರ್ನೆಟ್ ಅಥವಾ API Key ಚೆಕ್ ಮಾಡಿ.';
+      }
+    }
+
+    function speakText(text) {
+      const cfg = getCfg();
+      const utter = new SpeechSynthesisUtterance(text.replace(/[*#]/g, ''));
+      utter.lang = cfg.lang;
+      speechSynthesis.speak(utter);
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('userInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<br><b>${getCfg().name}:</b> ${txt}`;
+      const ans = await askGemini(txt);
+      box.innerHTML += `<br><b>ಮಾಯಾ:</b> ${ans}`;
+      box.scrollTop = box.scrollHeight;
+      speakText(ans);
+    }
+
+    function startVoice() {
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) return alert('ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ವಾಯ್ಸ್ ಸಪೋರ್ಟ್ ಇಲ್ಲ, Chrome ಬಳಸಿ.');
+      const r = new Rec();
+      r.lang = getCfg().lang;
+      document.getElementById('voiceBtn').innerText = '🔴 ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ...';
+      r.onresult = (e) => {
+        document.getElementById('userInput').value = e.results[0][0].transcript;
+        sendChat();
+      };
+      r.onend = () => {
+        document.getElementById('voiceBtn').innerText = '🎤 ಮಾತನಾಡು (Start Voice)';
+      };
+      r.start();
+    }
+
+    async function genSocial() {
+      const topic = document.getElementById('socialTopic').value.trim();
+      if (!topic) return;
+      const out = document.getElementById('socialOut');
+      out.value = 'ತಯಾರಿಸುತ್ತಿದ್ದೇನೆ...';
+      const prompt = `Topic: ${topic}. Give: 1) Short funny Reel script, 2) AI video prompt (English), 3) 10 trending hashtags (include Bengaluru/Kannada), 4) Best upload time.`;
+      out.value = await askGemini(prompt);
+    }
+  </script>
+</body>
+</html>
